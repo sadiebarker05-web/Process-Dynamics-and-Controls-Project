@@ -4,8 +4,13 @@ Interactive teaching page for cascade control of two tanks in series (linear tra
 
 See [PLAN.md](PLAN.md) for the approved design and scope.
 
-## Publishing
-The live page will be available at:  
-https://sadiebarker05-web.github.io/Process-Dynamics-and-Controls-Project/
+## Live page
+Open the interactive page directly:  
+[dist/two-tanks-cascade.html](https://github.com/sadiebarker05-web/Process-Dynamics-and-Controls-Project/blob/main/dist/two-tanks-cascade.html)
 
-(Source on the `main` branch; built page on `gh-pages`.)
+(When published to `gh-pages` it will be available at  
+https://sadiebarker05-web.github.io/Process-Dynamics-and-Controls-Project/two-tanks-cascade.html)
+
+## Source
+- `python/two_tanks_cascade.py` – linear model and validation
+- `dist/two-tanks-cascade.html` – self-contained interactive page (Interactive / Python / Formula↔Code tabs)
