@@ -3,6 +3,8 @@
 ## Purpose
 Self-contained interactive HTML teaching page that demonstrates cascade control on a linear transfer-function model of two tanks in series. Users toggle cascade on/off, apply an inlet-flow disturbance, and see why the secondary loop improves disturbance rejection. All plots are properly labelled, every variable is identifiable, and sidebar controls update every plot in real time. Additional process diagrams explain the system.
 
+**Visual requirement (added):** Include a clear visual (block diagram or animated schematic) that shows how the control process works, especially the difference between single-loop and cascade.
+
 ## Locked decisions & defaults used
 - Model: linear transfer functions (user choice).
 - Audience & style: undergraduate chemical engineering students who know Python; textbook/Distill.pub look; KaTeX math; Plotly; journal-formal register; symbols defined before first use.
@@ -45,4 +47,5 @@ Page will be one self-contained HTML file with fixed sidebar, metric cards, stic
 - List any defaults used and anything left unverified.
 
 ## Status
-Planning approved. Next: implement reference model and step-by-step Python cells.
+Linear model implemented in `python/two_tanks_cascade.py` with basic validation.
+Next: step-by-step cells + interactive HTML page with diagrams and labelled Plotly graphs.
