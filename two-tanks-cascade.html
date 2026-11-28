@@ -28,6 +28,7 @@
   .explain { color: #444; font-size: 0.9rem; margin: 4px 0 12px 12px; border-left: 2px solid var(--accent); padding-left: 8px; }
   .diagram { background: #fff; border: 1px solid var(--border); padding: 12px; margin: 12px 0; text-align: center; }
   svg { max-width: 100%; height: auto; }
+  p { margin: 0.8em 0; }
   @media (max-width: 700px) { .layout { flex-direction: column; } .sidebar { width: 100%; height: auto; position: relative; } }
 </style>
 </head>
@@ -50,7 +51,7 @@
   </aside>
   <main class="main">
     <h1>Cascade control of two tanks in series</h1>
-    <p>Linear transfer-function model. Toggle cascade and apply an inlet-flow disturbance to tank 1. The secondary loop rejects the disturbance before it strongly affects the level in tank 2.</p>
+    <p>This page demonstrates cascade control on a linear transfer-function model of two tanks in series. The primary controlled variable is the liquid level in tank 2 (denoted h<sub>2</sub>). An inlet-flow disturbance enters at tank 1. Toggle cascade on or off and compare how effectively the disturbance is rejected.</p>
 
     <div class="tabs">
       <div class="tab active" data-tab="interactive">Interactive</div>
@@ -59,6 +60,13 @@
     </div>
 
     <div id="interactive" class="panel active">
+      <h2>Concepts</h2>
+      <p>Two tanks connected in series form a classic process-control example. Liquid flows from an upstream source into tank 1, then from tank 1 into tank 2, and finally out of tank 2. Under the linear approximation the level in each tank responds as a first-order lag. The transfer function relating the level in tank 1 (h<sub>1</sub>) to the manipulated inflow is G<sub>p1</sub>(s) = K<sub>1</sub> / (τ<sub>1</sub> s + 1). The transfer function relating the level in tank 2 (h<sub>2</sub>) to the level in tank 1 is G<sub>p2</sub>(s) = K<sub>2</sub> / (τ<sub>2</sub> s + 1). Because the tanks are in series, a change that affects tank 1 must propagate through both time constants before it fully appears in tank 2.</p>
+
+      <p>Cascade control places a secondary feedback loop around the faster upstream process (tank 1) and a primary feedback loop around the slower downstream process (tank 2). The secondary controller measures h<sub>1</sub> (or a closely related flow) and manipulates the inlet valve. Its setpoint is supplied by the primary controller, which measures h<sub>2</sub>. When an inlet-flow disturbance occurs, the secondary loop detects the resulting change in h<sub>1</sub> immediately and corrects it before the disturbance has time to travel through tank 2. Consequently the primary loop sees a much smaller and faster-rejected disturbance.</p>
+
+      <p>In the single-loop configuration the primary controller alone must correct for the disturbance after it has already affected h<sub>2</sub>. The response is therefore slower and the peak deviation in h<sub>2</sub> is larger. With cascade enabled the secondary loop attenuates the disturbance locally; the primary loop then only has to trim the residual error. The plot below shows this difference: the solid curve (cascade on) returns closer to the setpoint with a smaller excursion after the disturbance, while the dashed curve (cascade off) exhibits a larger and more prolonged deviation.</p>
+
       <h2>Process and control diagram</h2>
       <div class="diagram">
         <svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
@@ -78,9 +86,11 @@
           <defs><marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#1f4e79"/></marker></defs>
         </svg>
       </div>
+      <p>The diagram shows the physical arrangement and the two control loops. The secondary loop (active only when cascade is selected) closes around tank 1. The primary loop always closes around tank 2. An inlet-flow disturbance d enters upstream of tank 1.</p>
+
       <h2>Level responses</h2>
       <div id="plot" style="height:420px;"></div>
-      <p class="explain">Solid lines: cascade on. Dashed lines: single-loop only. The secondary loop reduces the effect of the inlet-flow disturbance on h<sub>2</sub>.</p>
+      <p class="explain">Solid line: cascade on. Dashed line: single-loop only. After the disturbance (vertical dotted line) the cascade response shows a smaller peak deviation in h<sub>2</sub> because the secondary loop has already begun to reject the inlet-flow change.</p>
     </div>
 
     <div id="python" class="panel">
@@ -178,7 +188,6 @@ function getParams() {
 function simulate(p) {
   const n = 400;
   const t = Array.from({length: n}, (_, i) => i * 100 / (n - 1));
-  // Simple illustrative responses (real model lives in the Python file)
   const y_single = t.map(ti => {
     const sp = 1 - Math.exp(-ti / (p.tau1 + p.tau2));
     const d = (ti > p.dtime) ? p.dmag * (1 - Math.exp(-(ti - p.dtime) / (p.tau1 + p.tau2))) * 0.6 : 0;
@@ -218,7 +227,6 @@ function updatePlot() {
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', updatePlot));
 updatePlot();
 
-// Render any KaTeX on the page
 document.querySelectorAll('.katex').forEach(el => {
   katex.render(el.textContent, el, { throwOnError: false, displayMode: false });
 });
